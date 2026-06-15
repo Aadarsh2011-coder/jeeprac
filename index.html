@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JEE Mock Test – Units & Measurements</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #22263a;
+    --border: #2e3350;
+    --accent: #4f8ef7;
+    --accent2: #7c5af5;
+    --green: #22c55e;
+    --red: #ef4444;
+    --yellow: #f59e0b;
+    --purple: #a855f7;
+    --text: #e8eaf6;
+    --muted: #8b92b8;
+    --answered: #22c55e;
+    --not-visited: #6b7280;
+    --not-answered: #ef4444;
+    --marked: #a855f7;
+    --marked-ans: #f59e0b;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── TOP BAR ── */
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 16px; }
+  .logo { font-size: 18px; font-weight: 700; color: var(--accent); letter-spacing: -0.5px; }
+  .exam-title { font-size: 13px; color: var(--muted); }
+  .topbar-right { display: flex; align-items: center; gap: 20px; }
+
+  .timer-block {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 14px;
+  }
+  .timer-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .timer-val { font-family: 'Roboto Mono', monospace; font-size: 18px; font-weight: 600; color: var(--accent); }
+  .timer-val.danger { color: var(--red); animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+  /* ── MAIN LAYOUT ── */
+  .main {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+  }
+
+  /* ── QUESTION PANEL ── */
+  .q-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 24px 28px;
+    overflow-y: auto;
+    max-height: calc(100vh - 56px);
+  }
+
+  .q-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .q-number {
+    font-size: 13px;
+    color: var(--muted);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 12px;
+  }
+  .q-type-badge {
+    font-size: 11px;
+    color: var(--accent);
+    background: rgba(79,142,247,0.1);
+    border: 1px solid rgba(79,142,247,0.3);
+    border-radius: 20px;
+    padding: 3px 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .q-text {
+    font-size: 16px;
+    line-height: 1.75;
+    color: var(--text);
+    margin-bottom: 28px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 22px;
+  }
+
+  .options { display: flex; flex-direction: column; gap: 10px; }
+
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    user-select: none;
+  }
+  .option:hover { border-color: var(--accent); background: rgba(79,142,247,0.05); }
+  .option.selected { border-color: var(--accent); background: rgba(79,142,247,0.1); }
+
+  .opt-label {
+    width: 30px; height: 30px; min-width: 30px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 600; color: var(--muted);
+    transition: all 0.15s;
+  }
+  .option.selected .opt-label {
+    background: var(--accent); border-color: var(--accent); color: #fff;
+  }
+  .opt-text { font-size: 15px; line-height: 1.5; }
+
+  /* ── ACTION BUTTONS ── */
+  .q-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 28px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 0.3px;
+  }
+  .btn-save { background: var(--green); color: #fff; }
+  .btn-save:hover { background: #16a34a; }
+  .btn-mark { background: var(--purple); color: #fff; }
+  .btn-mark:hover { background: #9333ea; }
+  .btn-clear { background: var(--surface2); color: var(--muted); border: 1px solid var(--border); }
+  .btn-clear:hover { color: var(--text); }
+
+  .nav-btns { margin-left: auto; display: flex; gap: 8px; }
+  .btn-prev { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+  .btn-next { background: var(--accent); color: #fff; }
+  .btn-next:hover { background: #3b7de8; }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: 280px;
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    max-height: calc(100vh - 56px);
+  }
+
+  .sidebar-header {
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sidebar-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 12px; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 8px; }
+  .legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted); }
+  .dot {
+    width: 12px; height: 12px; border-radius: 50%;
+  }
+
+  .q-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    padding: 14px;
+  }
+  .q-btn {
+    aspect-ratio: 1;
+    border-radius: 6px;
+    border: none;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.12s;
+    background: var(--not-visited);
+    color: #fff;
+  }
+  .q-btn:hover { transform: scale(1.08); }
+  .q-btn.not-answered { background: var(--not-answered); }
+  .q-btn.answered { background: var(--answered); }
+  .q-btn.marked { background: var(--marked); }
+  .q-btn.marked-answered { background: var(--marked-ans); }
+  .q-btn.active { outline: 2px solid #fff; outline-offset: 2px; }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 0 14px 14px;
+  }
+  .stat-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    text-align: center;
+  }
+  .stat-num { font-size: 20px; font-weight: 700; }
+  .stat-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
+
+  .submit-area {
+    padding: 14px;
+    border-top: 1px solid var(--border);
+    margin-top: auto;
+  }
+  .btn-submit {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: opacity 0.15s;
+  }
+  .btn-submit:hover { opacity: 0.9; }
+
+  /* ── RESULT SCREEN ── */
+  #result-screen {
+    display: none;
+    flex: 1;
+    overflow-y: auto;
+    padding: 32px 40px;
+    background: var(--bg);
+  }
+  .result-header { text-align: center; margin-bottom: 32px; }
+  .result-header h1 { font-size: 28px; font-weight: 700; margin-bottom: 6px; }
+  .result-header p { color: var(--muted); }
+
+  .score-card {
+    background: linear-gradient(135deg, rgba(79,142,247,0.15), rgba(124,90,245,0.15));
+    border: 1px solid rgba(79,142,247,0.3);
+    border-radius: 16px;
+    padding: 28px;
+    text-align: center;
+    margin-bottom: 28px;
+  }
+  .score-big { font-size: 64px; font-weight: 800; background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .score-sub { color: var(--muted); font-size: 14px; margin-top: 4px; }
+
+  .result-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+  .rs-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+  }
+  .rs-num { font-size: 28px; font-weight: 700; }
+  .rs-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 4px; }
+
+  .solutions h2 { font-size: 18px; font-weight: 700; margin-bottom: 16px; }
+  .sol-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+  }
+  .sol-item.correct { border-left: 3px solid var(--green); }
+  .sol-item.wrong { border-left: 3px solid var(--red); }
+  .sol-item.skipped { border-left: 3px solid var(--muted); }
+  .sol-meta { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .sol-qnum { font-size: 12px; color: var(--muted); }
+  .sol-badge { font-size: 11px; padding: 2px 8px; border-radius: 20px; font-weight: 600; }
+  .badge-correct { background: rgba(34,197,94,0.15); color: var(--green); }
+  .badge-wrong { background: rgba(239,68,68,0.15); color: var(--red); }
+  .badge-skip { background: rgba(139,146,184,0.15); color: var(--muted); }
+  .sol-q { font-size: 14px; line-height: 1.6; margin-bottom: 8px; }
+  .sol-ans-row { display: flex; gap: 16px; font-size: 13px; }
+  .sol-yours { color: var(--red); }
+  .sol-correct { color: var(--green); }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    max-width: 400px;
+    width: 90%;
+    text-align: center;
+  }
+  .modal h2 { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+  .modal p { color: var(--muted); font-size: 14px; margin-bottom: 24px; }
+  .modal-btns { display: flex; gap: 10px; justify-content: center; }
+  .btn-cancel { background: var(--surface2); color: var(--text); border: 1px solid var(--border); padding: 10px 24px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .btn-confirm { background: var(--accent); color: #fff; border: none; padding: 10px 24px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
+
+  .q-panel-wrap { display: flex; flex-direction: column; flex: 1; }
+  #test-screen { display: flex; flex: 1; }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="logo">JEE Mock</div>
+    <div class="exam-title">Units &amp; Measurements — Physics</div>
+  </div>
+  <div class="topbar-right">
+    <div class="timer-block">
+      <span class="timer-label">Time Left</span>
+      <span class="timer-val" id="timer-display">--:--</span>
+    </div>
+  </div>
+</div>
+
+<!-- TEST SCREEN -->
+<div id="test-screen" class="main">
+  <!-- Question Panel -->
+  <div class="q-panel">
+    <div class="q-header">
+      <span class="q-number" id="q-number-label">Question 1 / 62</span>
+      <span class="q-type-badge">Single Correct</span>
+    </div>
+    <div class="q-text" id="q-text">Loading...</div>
+    <div class="options" id="options-container"></div>
+    <div class="q-actions">
+      <button class="btn btn-save" onclick="saveAndNext()">Save &amp; Next</button>
+      <button class="btn btn-mark" onclick="markForReview()">Mark for Review &amp; Next</button>
+      <button class="btn btn-clear" onclick="clearResponse()">Clear Response</button>
+      <div class="nav-btns">
+        <button class="btn btn-prev" onclick="navigate(-1)">&#8592; Prev</button>
+        <button class="btn btn-next" onclick="navigate(1)">Next &#8594;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-title">Question Palette</div>
+      <div class="legend">
+        <div class="legend-item"><div class="dot" style="background:#6b7280"></div>Not Visited</div>
+        <div class="legend-item"><div class="dot" style="background:#ef4444"></div>Not Answered</div>
+        <div class="legend-item"><div class="dot" style="background:#22c55e"></div>Answered</div>
+        <div class="legend-item"><div class="dot" style="background:#a855f7"></div>Marked</div>
+        <div class="legend-item"><div class="dot" style="background:#f59e0b"></div>Marked &amp; Ans</div>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-num" id="stat-answered" style="color:var(--green)">0</div><div class="stat-label">Answered</div></div>
+      <div class="stat-card"><div class="stat-num" id="stat-not-answered" style="color:var(--red)">0</div><div class="stat-label">Not Ans.</div></div>
+      <div class="stat-card"><div class="stat-num" id="stat-marked" style="color:var(--purple)">0</div><div class="stat-label">Marked</div></div>
+      <div class="stat-card"><div class="stat-num" id="stat-not-visited" style="color:var(--muted)">0</div><div class="stat-label">Not Visited</div></div>
+    </div>
+
+    <div class="q-grid" id="q-palette"></div>
+
+    <div class="submit-area">
+      <button class="btn-submit" onclick="openSubmitModal()">Submit Test</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULT SCREEN -->
+<div id="result-screen">
+  <div class="result-header">
+    <h1>Test Completed 🎉</h1>
+    <p>Units &amp; Measurements — Detailed Analysis</p>
+  </div>
+  <div class="score-card">
+    <div class="score-big" id="res-score">0</div>
+    <div class="score-sub">out of <span id="res-max">0</span> marks &nbsp;|&nbsp; Marking: +4 / –1</div>
+  </div>
+  <div class="result-stats">
+    <div class="rs-card"><div class="rs-num" id="res-correct" style="color:var(--green)">0</div><div class="rs-label">Correct</div></div>
+    <div class="rs-card"><div class="rs-num" id="res-wrong" style="color:var(--red)">0</div><div class="rs-label">Wrong</div></div>
+    <div class="rs-card"><div class="rs-num" id="res-skip" style="color:var(--muted)">0</div><div class="rs-label">Skipped</div></div>
+    <div class="rs-card"><div class="rs-num" id="res-acc" style="color:var(--yellow)">0%</div><div class="rs-label">Accuracy</div></div>
+  </div>
+  <div class="solutions">
+    <h2>Question-wise Analysis</h2>
+    <div id="solutions-list"></div>
+  </div>
+</div>
+
+<!-- SUBMIT MODAL -->
+<div class="modal-overlay" id="submit-modal">
+  <div class="modal">
+    <h2>Submit Test?</h2>
+    <p>Once submitted, you cannot change your answers. Make sure you've reviewed all questions.</p>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeSubmitModal()">Go Back</button>
+      <button class="btn-confirm" onclick="submitTest()">Submit</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+//  QUESTION BANK  (extracted from PDF)
+// ═══════════════════════════════════════════════
+const questions = [
+  // ── SYSTEM OF UNITS / PRACTICAL UNITS ──
+  {
+    q: "Which of the following practical units of length is NOT correct?",
+    opts: ["1 fermi = 10⁻¹⁵ m","1 astronomical unit = 1.496 × 10¹¹ m","1 parsec = 3.26 light year","1 light year = 9.46 × 10¹² m"],
+    ans: 3  // 1 light year = 9.46 × 10¹⁵ m
+  },
+  {
+    q: "The unit of length, velocity and force are doubled. Which of the following is the correct change in the other units?",
+    opts: ["Unit of time is doubled","Unit of mass is doubled","Unit of momentum is doubled","Unit of energy is doubled"],
+    ans: 3
+  },
+  {
+    q: "The unit of 'impulse per unit area' is the same as that of:",
+    opts: ["Coefficient of viscosity","Surface tension","Bulk modulus","Force"],
+    ans: 0
+  },
+  {
+    q: "In a practical unit if the unit of mass becomes double and that of unit of time becomes half, then 8 joule will be equal to _____ unit of work.",
+    opts: ["6","4","1","10"],
+    ans: 2
+  },
+  {
+    q: "The equation of a stationary wave is y = 2A sin(2πct/λ) cos(2πx/λ). Which of the following statements is incorrect?",
+    opts: ["The unit of ct is same as that of λ","The unit of x is same as that of λ","The unit of 2πc/λ is same as that of 2πx/λt","The unit of c/λ is same as that of x/λ"],
+    ans: 2
+  },
+  // ── DIMENSIONS ──
+  {
+    q: "If y represents pressure and x represents velocity gradient, then the dimensions of d²y/dx² are:",
+    opts: ["[ML⁻¹T⁻²]","[M⁰L⁻²T²]","[ML⁻¹T⁰]","[M⁰L⁻²T⁻⁴]"],
+    ans: 3
+  },
+  {
+    q: "E, m, J and G denote energy, mass, angular momentum and gravitational constant respectively. The dimensions of EJ²/m⁵G² are the same as of:",
+    opts: ["Angle","Length","Mass","Time"],
+    ans: 0
+  },
+  {
+    q: "A dimensionally consistent relation for the volume V of a liquid of coefficient of viscosity η flowing per second, through a tube of radius r and length l and having a pressure difference P across its ends, is:",
+    opts: ["V = πPr⁴/8ηl","V = πη/8Pr⁴","V = 8Pη/πr⁴","V = πPη/8r⁴"],
+    ans: 0
+  },
+  {
+    q: "Even if a physical quantity depends upon three quantities, out of which two are dimensionally same, then the formula cannot be derived by the method of dimensions. This statement:",
+    opts: ["May be true","May be false","Must be true","Must be false"],
+    ans: 0
+  },
+  {
+    q: "The dimensions of α/β in the equation F = (α − t²)/βv², where F is the force, v is velocity and t is time, is:",
+    opts: ["[MLT⁻¹]","[ML⁻¹T⁻²]","[ML²T⁻³]","[ML³T⁻⁴]"],
+    ans: 1
+  },
+  {
+    q: "The number 3.7846 on rounding off to 3 significant figures will give:",
+    opts: ["3.78","3.79","3.80","4.00"],
+    ans: 1
+  },
+  {
+    q: "If force F, area A and density D are taken as the fundamental units, the representation of Young's modulus Y will be:",
+    opts: ["[F⁻¹A⁻¹D⁻¹]","[FA²D²]","[FA⁻¹D]","[FA⁻¹D⁰]"],
+    ans: 3
+  },
+  {
+    q: "In equation y = x² cos² 2π(βγ/α), the units of x, α, β are m, s⁻¹ and (m s⁻¹)⁻¹ respectively. The units of y and γ are:",
+    opts: ["m², m s⁻²","m, m s⁻¹","m², m","m, m s⁻²"],
+    ans: 2
+  },
+  {
+    q: "In a new system of units energy (E), density (d) and power (P) are taken as fundamental units, then the dimensional formula of universal gravitational constant G will be:",
+    opts: ["[E⁻¹d⁻¹P²]","[E⁻²d⁻¹P²]","[E²d⁻¹P⁻¹]","[E⁻¹d⁻¹P⁻³]"],
+    ans: 1
+  },
+  {
+    q: "Let P represents radiation pressure, c represents speed of light and l represents radiation energy striking a unit area per second. If P^x l^y c^z will be dimensionless, then:",
+    opts: ["x = 0, y = z","x = y = z","x = z = −y","x = y = −z"],
+    ans: 2
+  },
+  {
+    q: "The number of particles crossing per unit area perpendicular to Z-axis per unit time is given by N = −D(N₂ − N₁)/(Z₂ − Z₁), where N₂ and N₁ are number of particles per unit volume at Z₂ and Z₁ respectively. What is the dimensional formula for D?",
+    opts: ["[M⁰L⁻²T⁻²]","[M⁰L⁻¹T⁻¹]","[M⁰L²T⁻¹]","[M⁰L²T²]"],
+    ans: 2
+  },
+  {
+    q: "The frequency of vibrations f of a mass m suspended from a spring of spring constant K is given by a relation of type f = cm^x K^y, where c is a dimensionless constant. The values of x and y are:",
+    opts: ["x = 1/2, y = 1/2","x = −1/2, y = −1/2","x = 1/2, y = −1/2","x = −1/2, y = 1/2"],
+    ans: 3
+  },
+  // ── ERRORS & SIGNIFICANT FIGURES ──
+  {
+    q: "A set of defective observation of weights is used by a student to find the mass of an object using a physical balance. A large number of readings will reduce:",
+    opts: ["Random error","Systematic error","Random as well as systematic error","Neither random nor systematic error"],
+    ans: 0
+  },
+  {
+    q: "If the error in the measurement of radius of a sphere is 2%, then the error in the determination of volume of the sphere will be:",
+    opts: ["2%","4%","6%","8%"],
+    ans: 2
+  },
+  {
+    q: "The radius of a sphere is (5.3 ± 0.1) cm. The percentage error in its volume is:",
+    opts: ["(0.1/5.3) × 100","3 × (0.1/5.3) × 100","(3/2) × (0.1/5.3) × 100","6 × (0.1/0.3) × 100"],
+    ans: 1
+  },
+  {
+    q: "If the percentage error in the measurement of momentum and mass of an object are 2% and 3% respectively, then maximum percentage error in the calculated value of its kinetic energy is:",
+    opts: ["2%","1%","5%","7%"],
+    ans: 3
+  },
+  {
+    q: "A force F is applied on a square area of side L. If the percentage error in the measurement of L is 2% and that in F is 4%, what is the maximum percentage error in pressure?",
+    opts: ["2%","4%","6%","8%"],
+    ans: 3
+  },
+  {
+    q: "A public park, in the form of a square, has an area of (100.0 ± 0.2) m². The side of park is:",
+    opts: ["(10.00 ± 0.01) m","(10.0 ± 0.1) m","(10.00 ± 0.02) m","(10.0 ± 0.2) m"],
+    ans: 0
+  },
+  {
+    q: "The least count of a stop watch is 1/5 second. The time of 20 oscillations of a pendulum is measured to be 25 seconds. The maximum percentage error in the measurement of time will be:",
+    opts: ["0.1%","0.8%","1.8%","8%"],
+    ans: 1
+  },
+  {
+    q: "The acceleration due to gravity is measured on the surface of earth by using a simple pendulum. If α and β are relative errors in the measurement of length and time period respectively, then percentage error in the measurement of acceleration due to gravity is:",
+    opts: ["(α + 1/2β) × 100","(α − 2β)","(2α + β) × 100","(α + 2β) × 100"],
+    ans: 3
+  },
+  {
+    q: "A physical quantity is represented by X = [M^a L^b T^{-c}]. If percentage error in the measurement of M, L and T are α%, β% and γ% respectively, then maximum percentage error in measurement of X should be (given that α, β and γ are very small):",
+    opts: ["(αa − βb + γc)%","(αa + βb + γc)%","(αa − βb − γc)%","(αa + βb − γc)%"],
+    ans: 1
+  },
+  // ── PREVIOUS YEAR (NEET / AIPMT) ──
+  {
+    q: "A balloon is made of a material of surface tension S and its inflation outlet has small area A. It is filled with a gas of density ρ and takes a spherical shape of radius R. When gas is allowed to flow out, its radius r changes from R to 0 in time T. If the speed v(r) of gas depends on r as rᵃ, T μ S^α A^β ρ^γ R^δ, then [NEET-2025]",
+    opts: [
+      "a = −1/2, α = 1/2, β = −1, γ = 1/2, δ = 7/2",
+      "a = 1/2, α = 1/2, β = −1, γ = 1/2, δ = 7/2",
+      "a = 1/2, α = 1/2, β = −1, γ = +1, δ = 3/2",
+      "a = −1/2, α = 1/2, β = −1, γ = −1/2, δ = 5/2"
+    ],
+    ans: 0
+  },
+  {
+    q: "A physical quantity P is related to four observations a, b, c and d as P = a³b²/√c·d. The percentage errors of measurement in a, b, c and d are 1%, 3%, 2%, and 4% respectively. The percentage error in the quantity P is: [NEET-2025]",
+    opts: ["13%","15%","10%","2%"],
+    ans: 0
+  },
+  {
+    q: "Consider the diameter of a spherical object being measured with the help of a Vernier callipers. Suppose its 10 Vernier Scale Divisions (V.S.D.) are equal to its 9 Main Scale Divisions (M.S.D.). The least division in the M.S. is 0.1 cm and the zero of V.S. is at x = 0.1 cm when the jaws of Vernier callipers are closed. If the main scale reading for the diameter is M = 5 cm and the number of coinciding vernier division is 8, the measured diameter after zero error correction is: [NEET-2025]",
+    opts: ["4.98 cm","5.00 cm","5.18 cm","5.08 cm"],
+    ans: 3
+  },
+  {
+    q: "The quantities which have the same dimensions as those of solid angle are: [NEET-2024]",
+    opts: ["strain and angle","stress and angle","strain and arc","angular speed and stress"],
+    ans: 0
+  },
+  {
+    q: "A force defined by F = αt² + βt acts on a particle at a given time t. The factor which is dimensionless, if α and β are constants, is: [NEET-2024]",
+    opts: ["βt/α","αt/β","αβt","αβ/t"],
+    ans: 0
+  },
+  {
+    q: "The mechanical quantity, which has dimensions of reciprocal of mass (M⁻¹) is: [NEET-2023 Phase-2]",
+    opts: ["Torque","Gravitational constant","Angular momentum","Coefficient of thermal conductivity"],
+    ans: 1
+  },
+  {
+    q: "The diameter of a spherical bob, when measured with vernier callipers yielded the following values: 3.33 cm, 3.32 cm, 3.34 cm, 3.33 cm and 3.32 cm. The mean diameter to appropriate significant figures is: [NEET-2023 Phase-2]",
+    opts: ["3.33 cm","3.32 cm","3.328 cm","3.3 cm"],
+    ans: 0
+  },
+  {
+    q: "The errors in the measurement which arise due to unpredictable fluctuations in temperature and voltage supply are: [NEET-2023 Phase-1]",
+    opts: ["Personal errors","Least count errors","Random errors","Instrumental errors"],
+    ans: 2
+  },
+  {
+    q: "A metal wire has mass (0.4 ± 0.002) g, radius (0.3 ± 0.001) mm and length (5 ± 0.02) cm. The maximum possible percentage error in the measurement of density will nearly be: [NEET-2023 Phase-1]",
+    opts: ["1.3%","1.6%","1.4%","1.2%"],
+    ans: 1
+  },
+  {
+    q: "Plane angle and solid angle have: [NEET-2022 Phase-1]",
+    opts: ["No units and no dimensions","Both units and dimensions","Units but no dimensions","Dimensions but no units"],
+    ans: 2
+  },
+  {
+    q: "The area of a rectangular field (in m²) of length 55.3 m and breadth 25 m after rounding off the value for correct significant digits is: [NEET-2022 Phase-1]",
+    opts: ["1382.5","14 × 10²","138 × 10¹","1382"],
+    ans: 1
+  },
+  {
+    q: "The physical quantity that has the same dimensional formula as pressure is: [NEET-2022 Phase-2]",
+    opts: ["Coefficient of viscosity","Force","Momentum","Young's modulus of elasticity"],
+    ans: 3
+  },
+  {
+    q: "The percentage error in the measurement of g is: Given that g = 4π²L/T², L = (10 ± 0.1) cm, T = (100 ± 1) s. [NEET-2022 Phase-2]",
+    opts: ["7%","2%","5%","3%"],
+    ans: 1
+  },
+  {
+    q: "The angle of 1' (minute of arc) in radian is nearly equal to: [NEET-2020 Phase-2]",
+    opts: ["1.75 × 10⁻² rad","2.91 × 10⁻⁴ rad","4.85 × 10⁻⁴ rad","4.80 × 10⁻⁶ rad"],
+    ans: 1
+  },
+  {
+    q: "The main scale of a vernier callipers has n divisions/cm. n divisions of the vernier scale coincide with (n − 1) divisions of main scale. The least count of the vernier callipers is: [NEET-2019 (Odisha)]",
+    opts: ["1/[n(n+1)(n-1)] cm","1/n cm","1/n² cm","1/[n(n+1)] cm"],
+    ans: 3
+  },
+  {
+    q: "In an experiment, the percentage of error occurred in the measurement of physical quantities A, B, C and D are 1%, 2%, 3% and 4% respectively. Then the maximum percentage of error in the measurement of X = A²B^(1/2)/C^(1/3)D³ will be: [NEET-2019]",
+    opts: ["(3/13)%","16%","−10%","10%"],
+    ans: 3
+  },
+  {
+    q: "A student measured the diameter of a small steel ball using a screw gauge of least count 0.001 cm. The main scale reading is 5 mm and zero of circular scale division coincides with 25 divisions above the reference level. If screw gauge has a zero error of −0.004 cm, the correct diameter of ball is: [NEET-2018]",
+    opts: ["0.521 cm","0.525 cm","0.529 cm","0.053 cm"],
+    ans: 2
+  },
+  {
+    q: "A physical quantity of the dimensions of length that can be formed out of c, G and e²/4πε₀ is [c is velocity of light, G is universal constant of gravitation and e is charge]: [NEET-2017]",
+    opts: ["(1/c²)[G · e²/4πε₀]^(1/2)","c²[G · e²/4πε₀]^(1/2)","(1/c²)[e²/G·4πε₀]^(1/2)","(1/c)[G · e²/4πε₀]^(1/2)"],
+    ans: 0
+  },
+  {
+    q: "Planck's constant (h), speed of light in vacuum (c) and Newton's gravitational constant (G) are three fundamental constants. Which of the following combinations of these has the dimension of length? [NEET(Phase-2) 2016]",
+    opts: ["√(hG)/c^(3/2)","√(hG)/c^(5/2)","√(hc)/G","√(Gc)/h^(3/2)"],
+    ans: 1
+  },
+  {
+    q: "If dimensions of critical velocity vᶜ of a liquid flowing through a tube are expressed as [η^x ρ^y r^z] where η, ρ and r are the coefficient of viscosity of liquid, density of liquid and radius of the tube respectively, then the values of x, y and z are: [Re-AIPMT-2015]",
+    opts: ["1, 1, 1","1, −1, −1","−1, −1, 1","−1, −1, −1"],
+    ans: 1
+  },
+  {
+    q: "If energy (E), velocity (V) and time (T) are chosen as the fundamental quantities, the dimensional formula of surface tension will be: [AIPMT-2015]",
+    opts:["[E⁻² V⁻¹ T⁻³]","[E V⁻² T⁻¹]","[E V⁻¹ T⁻²]","[E V⁻² T⁻²]"],
+    ans: 1
+  },
+  {
+    q: "If force (F), velocity (V) and time (T) are taken as fundamental units, then the dimensions of mass are: [AIPMT-2014]",
+    opts:["[F V T⁻¹]","[F V T⁻²]","[F V⁻¹ T⁻¹]","[F V⁻¹ T]"],
+    ans: 3
+  },
+  {
+    q: "In an experiment four quantities a, b, c and d are measured with percentage error 1%, 2%, 3% and 4% respectively. Quantity P is calculated as P = a³b²/cd. % error in P is: [NEET-2013]",
+    opts: ["10%","7%","4%","14%"],
+    ans: 3
+  },
+  {
+    q: "The damping force on an oscillator is directly proportional to the velocity. The units of the constant of proportionality are: [AIPMT (Prelims)-2012]",
+    opts: ["kg s⁻¹","kg s","kg ms⁻¹","kg ms⁻²"],
+    ans: 0
+  },
+  {
+    q: "The density of a material in CGS system of units is 4 g/cm³. In a system of units in which unit of length is 10 cm and unit of mass is 100 g, the value of density of material will be: [AIPMT (Mains)-2011]",
+    opts: ["400","0.04","0.4","40"],
+    ans: 3
+  },
+  {
+    q: "A student measures the distance traversed in free fall of a body, initially at rest in a given time. He uses this data to estimate g. If the maximum percentage errors in measurement of the distance and the time are e₁ and e₂ respectively, the percentage error in the estimation of g is: [AIPMT (Mains)-2010]",
+    opts: ["e₂ − e₁","e₁ + 2e₂","e₁ + e₂","e₁ − 2e₂"],
+    ans: 1
+  },
+  {
+    q: "If the dimensions of a physical quantity are given by M^a L^b T^c, then the physical quantity will be [AIPMT (Prelims)-2009]:",
+    opts: [
+      "Velocity if a = 1, b = 0, c = −1",
+      "Acceleration if a = 1, b = 1, c = −2",
+      "Force if a = 0, b = −1, c = −2",
+      "Pressure if a = 1, b = −1, c = −2"
+    ],
+    ans: 3
+  },
+  {
+    q: "If the error in the measurement of radius of a sphere is 2%, then the error in the determination of volume of the sphere will be: [AIPMT (Prelims)-2008]",
+    opts: ["2%","4%","6%","8%"],
+    ans: 2
+  },
+  {
+    q: "The velocity v of a particle at time t is given by v = at + b/(t + c), where a, b and c are constants. The dimensions of a, b and c are respectively: [AIPMT (Prelims)-2006]",
+    opts: ["[LT⁻²], [L] and [T]","[L²], [T] and [LT²]","[LT²], [LT] and [L]","[L], [LT] and [T²]"],
+    ans: 0
+  },
+  {
+    q: "The ratio of the dimensions of Planck's constant and that of the moment of inertia is the dimension of: [AIPMT (Prelims)-2005]",
+    opts: ["Frequency","Velocity","Angular momentum","Time"],
+    ans: 0
+  },
+  // ── BOARD & COMPETITIVE (LEVEL-I) ──
+  {
+    q: "If E and G respectively denote energy and gravitational constant, then E/G has the dimensions of: [NEET-2021]",
+    opts: ["[M²][L⁻²][T⁻¹]","[M²][L⁻¹][T⁰]","[M][L⁻¹][T¹]","[M][L³][T⁰]"],
+    ans: 0
+  },
+  {
+    q: "If force [F], acceleration [A] and time [T] are chosen as the fundamental physical quantities, find the dimensions of energy. [NEET-2021]",
+    opts: ["[F][A⁻¹][T]","[F][A][T]","[F][A][T²]","[F][A][T⁻¹]"],
+    ans: 1
+  },
+  {
+    q: "Dimensions of stress are: [NEET-2020 Phase-1]",
+    opts: ["[ML⁻²T⁻²]","[ML⁰T⁻²]","[ML⁻¹T⁻²]","[MLT⁻²]"],
+    ans: 2
+  },
+  {
+    q: "Taking into account of the significant figures, what is the value of 9.99 m − 0.0099 m? [NEET-2020 Phase-1]",
+    opts: ["9.98 m","9.980 m","9.9 m","9.9801 m"],
+    ans: 0
+  },
+  {
+    q: "A screw gauge has least count of 0.01 mm and there are 50 divisions in its circular scale. The pitch of the screw gauge is: [NEET-2020 Phase-1]",
+    opts: ["0.25 mm","0.5 mm","1.0 mm","0.01 mm"],
+    ans: 1
+  },
+  {
+    q: "Time intervals measured by a clock give the following readings: 1.25 s, 1.24 s, 1.27 s, 1.21 s and 1.28 s. What is the percentage relative error of the observations? [NEET-2020 Phase-2]",
+    opts: ["1.6%","2%","4%","16%"],
+    ans: 0
+  },
+  // ── CASE STUDY ──
+  {
+    q: "In the relation y = a sin(ωt − Kx), the dimensional formula of K is (where t represents time in second and x denotes position in metre):",
+    opts: ["[M⁰LT]","[M⁰L⁻¹T⁰]","[M⁰LT⁻¹]","[M⁰L⁻¹T⁻¹]"],
+    ans: 1
+  },
+  {
+    q: "Which of the following operations of A and B may be performed if A and B possess different dimensions?",
+    opts: ["A + B","A − B","A/B","2A − 3B"],
+    ans: 2
+  },
+  {
+    q: "The velocity v (in cm/s) of a particle is given in terms of time t (in second) by the equation v = at + b/(t + c). The dimensions of a/c are:",
+    opts: ["[LT⁻³]","[LT⁻²]","[LT²]","[L²T⁻¹]"],
+    ans: 0
+  },
+];
+
+// Answer key (0-indexed)
+const answerKey = questions.map(q => q.ans);
+const TOTAL = questions.length;
+const TIME_PER_Q = 3 * 60; // 3 minutes per question
+const TOTAL_TIME = TOTAL * TIME_PER_Q;
+
+// State
+let current = 0;
+let responses = new Array(TOTAL).fill(null);   // null = not answered
+let status = new Array(TOTAL).fill('not-visited'); // not-visited | not-answered | answered | marked | marked-answered
+let timerInterval = null;
+let timeLeft = TOTAL_TIME;
+
+// ── INIT ──
+function init() {
+  buildPalette();
+  goTo(0);
+  startTimer();
+}
+
+function buildPalette() {
+  const grid = document.getElementById('q-palette');
+  grid.innerHTML = '';
+  questions.forEach((_, i) => {
+    const b = document.createElement('button');
+    b.className = 'q-btn';
+    b.textContent = i + 1;
+    b.onclick = () => goTo(i);
+    b.id = 'qb-' + i;
+    grid.appendChild(b);
+  });
+}
+
+function goTo(idx) {
+  if (status[current] === 'not-visited') status[current] = 'not-answered';
+  current = idx;
+  renderQuestion();
+  updatePalette();
+  updateStats();
+}
+
+function renderQuestion() {
+  const q = questions[current];
+  document.getElementById('q-number-label').textContent = `Question ${current + 1} / ${TOTAL}`;
+  document.getElementById('q-text').innerHTML = q.q;
+
+  const container = document.getElementById('options-container');
+  container.innerHTML = '';
+  const labels = ['A', 'B', 'C', 'D'];
+  q.opts.forEach((opt, i) => {
+    const div = document.createElement('div');
+    div.className = 'option' + (responses[current] === i ? ' selected' : '');
+    div.innerHTML = `<div class="opt-label">${labels[i]}</div><div class="opt-text">${opt}</div>`;
+    div.onclick = () => selectOption(i);
+    container.appendChild(div);
+  });
+}
+
+function selectOption(idx) {
+  responses[current] = idx;
+  if (status[current] === 'marked') {
+    status[current] = 'marked-answered';
+  } else {
+    status[current] = 'answered';
+  }
+  renderQuestion();
+  updatePalette();
+  updateStats();
+}
+
+function saveAndNext() {
+  if (responses[current] !== null) {
+    if (status[current] !== 'marked-answered') status[current] = 'answered';
+  } else {
+    if (status[current] !== 'marked') status[current] = 'not-answered';
+  }
+  if (current < TOTAL - 1) goTo(current + 1);
+  updatePalette(); updateStats();
+}
+
+function markForReview() {
+  if (responses[current] !== null) {
+    status[current] = 'marked-answered';
+  } else {
+    status[current] = 'marked';
+  }
+  updatePalette(); updateStats();
+  if (current < TOTAL - 1) goTo(current + 1);
+}
+
+function clearResponse() {
+  responses[current] = null;
+  status[current] = 'not-answered';
+  renderQuestion();
+  updatePalette(); updateStats();
+}
+
+function navigate(dir) {
+  const next = current + dir;
+  if (next >= 0 && next < TOTAL) goTo(next);
+}
+
+function updatePalette() {
+  questions.forEach((_, i) => {
+    const b = document.getElementById('qb-' + i);
+    b.className = 'q-btn ' + status[i] + (i === current ? ' active' : '');
+  });
+}
+
+function updateStats() {
+  const counts = { answered: 0, 'not-answered': 0, marked: 0, 'not-visited': 0, 'marked-answered': 0 };
+  status.forEach(s => counts[s] = (counts[s] || 0) + 1);
+  document.getElementById('stat-answered').textContent = counts.answered + counts['marked-answered'];
+  document.getElementById('stat-not-answered').textContent = counts['not-answered'];
+  document.getElementById('stat-marked').textContent = counts.marked + counts['marked-answered'];
+  document.getElementById('stat-not-visited').textContent = counts['not-visited'];
+}
+
+// ── TIMER ──
+function startTimer() {
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    updateTimerDisplay();
+    if (timeLeft <= 0) { clearInterval(timerInterval); submitTest(); }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const h = Math.floor(timeLeft / 3600);
+  const m = Math.floor((timeLeft % 3600) / 60);
+  const s = timeLeft % 60;
+  const display = h > 0
+    ? `${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`
+    : `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  const el = document.getElementById('timer-display');
+  el.textContent = display;
+  el.className = 'timer-val' + (timeLeft < 300 ? ' danger' : '');
+}
+
+// ── MODAL ──
+function openSubmitModal() { document.getElementById('submit-modal').classList.add('open'); }
+function closeSubmitModal() { document.getElementById('submit-modal').classList.remove('open'); }
+
+// ── SUBMIT ──
+function submitTest() {
+  clearInterval(timerInterval);
+  closeSubmitModal();
+
+  let correct = 0, wrong = 0, skip = 0;
+  questions.forEach((q, i) => {
+    if (responses[i] === null) skip++;
+    else if (responses[i] === answerKey[i]) correct++;
+    else wrong++;
+  });
+  const score = correct * 4 - wrong * 1;
+  const maxScore = TOTAL * 4;
+  const accuracy = correct + wrong === 0 ? 0 : Math.round((correct / (correct + wrong)) * 100);
+
+  document.getElementById('res-score').textContent = score;
+  document.getElementById('res-max').textContent = maxScore;
+  document.getElementById('res-correct').textContent = correct;
+  document.getElementById('res-wrong').textContent = wrong;
+  document.getElementById('res-skip').textContent = skip;
+  document.getElementById('res-acc').textContent = accuracy + '%';
+
+  // Build solution list
+  const list = document.getElementById('solutions-list');
+  list.innerHTML = '';
+  const optLabels = ['A', 'B', 'C', 'D'];
+  questions.forEach((q, i) => {
+    let cls, badgeClass, badgeText;
+    if (responses[i] === null) { cls = 'skipped'; badgeClass = 'badge-skip'; badgeText = 'Skipped'; }
+    else if (responses[i] === answerKey[i]) { cls = 'correct'; badgeClass = 'badge-correct'; badgeText = '+4'; }
+    else { cls = 'wrong'; badgeClass = 'badge-wrong'; badgeText = '−1'; }
+
+    const div = document.createElement('div');
+    div.className = 'sol-item ' + cls;
+    div.innerHTML = `
+      <div class="sol-meta">
+        <span class="sol-qnum">Q${i + 1}</span>
+        <span class="sol-badge ${badgeClass}">${badgeText}</span>
+      </div>
+      <div class="sol-q">${q.q}</div>
+      <div class="sol-ans-row">
+        <span class="sol-yours">Your answer: ${responses[i] !== null ? optLabels[responses[i]] + '. ' + q.opts[responses[i]] : '—'}</span>
+        <span class="sol-correct">Correct: ${optLabels[answerKey[i]]}. ${q.opts[answerKey[i]]}</span>
+      </div>`;
+    list.appendChild(div);
+  });
+
+  document.getElementById('test-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'block';
+}
+
+init();
+</script>
+</body>
+</html>
